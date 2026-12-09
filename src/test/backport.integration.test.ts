@@ -1090,6 +1090,19 @@ describe("Backport.run() orchestration", () => {
         );
         expect(core.setFailed).not.toHaveBeenCalled();
         expect(github.createdPRs).toHaveLength(2);
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "was_successful_by_target",
+          expect.stringContaining("main=true"),
+        );
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "was_successful_by_target",
+          expect.stringContaining("release=true"),
+        );
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "created_pull_numbers",
+          "100 101",
+        );
       } finally {
         logError.mockRestore();
       }
@@ -1113,6 +1126,7 @@ describe("Backport.run() orchestration", () => {
           error,
         );
         expect(core.setFailed).not.toHaveBeenCalled();
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", false);
       } finally {
         logError.mockRestore();
       }
@@ -1139,6 +1153,11 @@ describe("Backport.run() orchestration", () => {
         );
         expect(core.setFailed).not.toHaveBeenCalled();
         expect(github.createdPRs).toHaveLength(1);
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "created_pull_numbers",
+          "100",
+        );
       } finally {
         logError.mockRestore();
       }
