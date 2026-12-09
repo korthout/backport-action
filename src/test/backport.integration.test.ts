@@ -1163,6 +1163,31 @@ describe("Backport.run() orchestration", () => {
       }
     });
 
+    it("draft-PR comment failure: backport still succeeds", async () => {
+      const github = new FakeGithub();
+      github.failOn("createComment", new Error("create failed"));
+      const git = createMockGit({
+        cherryPick: vi.fn().mockResolvedValue({
+          status: "conflicts",
+          uncommittedShas: ["abc123"],
+          skippedShas: [],
+        }),
+      });
+      const config = makeConfig({
+        experimental: { conflict_resolution: "draft_commit_conflicts" },
+      });
+      const backport = new Backport(github, config, git);
+      await backport.run();
+
+      expect(github.createdPRs).toHaveLength(1);
+      expect(github.createdPRs[0].draft).toBe(true);
+      expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+      expect(core.setOutput).toHaveBeenCalledWith(
+        "created_pull_numbers",
+        "100",
+      );
+    });
+
     it("single target: posts one comment and never updates", async () => {
       const github = new FakeGithub();
       const git = createMockGit();
