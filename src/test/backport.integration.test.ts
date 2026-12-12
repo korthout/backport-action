@@ -1024,6 +1024,7 @@ describe("Backport.run() orchestration", () => {
         sourcePr: {
           labels: [{ name: "backport main" }, { name: "backport release" }],
         },
+        nextPrNumber: 777,
       });
       const error = new Error("comment creation failed");
       github.failOn("createComment", error);
@@ -1050,7 +1051,7 @@ describe("Backport.run() orchestration", () => {
         );
         expect(core.setOutput).toHaveBeenCalledWith(
           "created_pull_numbers",
-          "100 101",
+          "777 778",
         );
       } finally {
         logError.mockRestore();
@@ -1082,7 +1083,7 @@ describe("Backport.run() orchestration", () => {
     });
 
     it("failed comment on the backport pull request does not fail the job", async () => {
-      const github = new FakeGithub();
+      const github = new FakeGithub({ nextPrNumber: 777 });
       const error = new Error("comment creation failed");
       github.failOn("createComment", error);
       const git = createMockGit({
@@ -1105,7 +1106,7 @@ describe("Backport.run() orchestration", () => {
         expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
         expect(core.setOutput).toHaveBeenCalledWith(
           "created_pull_numbers",
-          "100",
+          "777",
         );
       } finally {
         logError.mockRestore();
@@ -1113,7 +1114,7 @@ describe("Backport.run() orchestration", () => {
     });
 
     it("failed conflict comment on the draft pull request does not fail the job", async () => {
-      const github = new FakeGithub();
+      const github = new FakeGithub({ nextPrNumber: 777 });
       const error = new Error("comment creation failed");
       github.failOn("createComment", error);
       const git = createMockGit({
@@ -1142,7 +1143,7 @@ describe("Backport.run() orchestration", () => {
         expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
         expect(core.setOutput).toHaveBeenCalledWith(
           "created_pull_numbers",
-          "100",
+          "777",
         );
       } finally {
         logError.mockRestore();
