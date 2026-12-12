@@ -1019,6 +1019,137 @@ describe("Backport.run() orchestration", () => {
       }
     });
 
+    it("failed success comment does not fail the job or skip remaining targets", async () => {
+      const github = new FakeGithub({
+        sourcePr: {
+          labels: [{ name: "backport main" }, { name: "backport release" }],
+        },
+        nextPrNumber: 777,
+      });
+      const error = new Error("comment creation failed");
+      github.failOn("createComment", error);
+      const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      try {
+        const backport = new Backport(github, makeConfig(), createMockGit());
+        await backport.run();
+
+        expect(logError).toHaveBeenCalledWith(
+          "Failed to create comment on original pull request:",
+          error,
+        );
+        expect(core.setFailed).not.toHaveBeenCalled();
+        expect(github.createdPRs).toHaveLength(2);
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "was_successful_by_target",
+          expect.stringContaining("main=true"),
+        );
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "was_successful_by_target",
+          expect.stringContaining("release=true"),
+        );
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "created_pull_numbers",
+          "777 778",
+        );
+      } finally {
+        logError.mockRestore();
+      }
+    });
+
+    it("failed comment on a failed backport does not fail the job", async () => {
+      const github = new FakeGithub();
+      const error = new Error("comment creation failed");
+      github.failOn("createComment", error);
+      const git = createMockGit({
+        cherryPick: vi.fn().mockRejectedValue(new Error("cherry-pick failed")),
+      });
+      const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      try {
+        const backport = new Backport(github, makeConfig(), git);
+        await backport.run();
+
+        expect(logError).toHaveBeenCalledWith(
+          "Failed to create comment on original pull request:",
+          error,
+        );
+        expect(core.setFailed).not.toHaveBeenCalled();
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", false);
+      } finally {
+        logError.mockRestore();
+      }
+    });
+
+    it("failed comment on the backport pull request does not fail the job", async () => {
+      const github = new FakeGithub({ nextPrNumber: 777 });
+      const error = new Error("comment creation failed");
+      github.failOn("createComment", error);
+      const git = createMockGit({
+        cherryPick: vi
+          .fn()
+          .mockResolvedValue({ status: "picked", skippedShas: ["abc123"] }),
+      });
+      const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      try {
+        const backport = new Backport(github, makeConfig(), git);
+        await backport.run();
+
+        expect(logError).toHaveBeenCalledWith(
+          "Failed to post comment on the backport pull request:",
+          error,
+        );
+        expect(core.setFailed).not.toHaveBeenCalled();
+        expect(github.createdPRs).toHaveLength(1);
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "created_pull_numbers",
+          "777",
+        );
+      } finally {
+        logError.mockRestore();
+      }
+    });
+
+    it("failed conflict comment on the draft pull request does not fail the job", async () => {
+      const github = new FakeGithub({ nextPrNumber: 777 });
+      const error = new Error("comment creation failed");
+      github.failOn("createComment", error);
+      const git = createMockGit({
+        cherryPick: vi.fn().mockResolvedValue({
+          status: "conflicts",
+          uncommittedShas: ["abc123"],
+          skippedShas: [],
+        }),
+      });
+      const config = makeConfig({
+        experimental: { conflict_resolution: "draft_commit_conflicts" },
+      });
+      const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      try {
+        const backport = new Backport(github, config, git);
+        await backport.run();
+
+        expect(logError).toHaveBeenCalledWith(
+          "Failed to post comment on the backport pull request:",
+          error,
+        );
+        expect(core.setFailed).not.toHaveBeenCalled();
+        expect(github.createdPRs).toHaveLength(1);
+        expect(github.createdPRs[0].draft).toBe(true);
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "created_pull_numbers",
+          "777",
+        );
+      } finally {
+        logError.mockRestore();
+      }
+    });
+
     it("single target: posts one comment and never updates", async () => {
       const github = new FakeGithub();
       const git = createMockGit();
