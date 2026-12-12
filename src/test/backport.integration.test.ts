@@ -1057,7 +1057,7 @@ describe("Backport.run() orchestration", () => {
       }
     });
 
-    it("failed failure comment does not fail the job", async () => {
+    it("failed comment on a failed backport does not fail the job", async () => {
       const github = new FakeGithub();
       const error = new Error("comment creation failed");
       github.failOn("createComment", error);
