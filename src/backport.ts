@@ -638,7 +638,6 @@ export class Backport {
           body: message,
         });
       } catch (error) {
-        // A failed comment must not change the job's status (ADR-0004).
         console.error(
           "Failed to create comment on original pull request:",
           error,
@@ -678,7 +677,6 @@ export class Backport {
         body: successMessage,
       });
     } catch (error) {
-      // A failed comment must not change the job's status (ADR-0004).
       console.error(
         "Failed to create comment on original pull request:",
         error,
