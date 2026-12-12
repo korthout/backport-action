@@ -362,27 +362,28 @@ export class Backport {
           await updateSummary(
             formatRunComment(results, remainingTargets, commentCtx),
           );
-          // Best-effort: a failure to comment on the backport pull request
-          // shouldn't flip the target into a hard run failure or block
-          // subsequent targets.
-          try {
-            if (result.status === "success_with_conflicts") {
-              await this.commentResolveConflictsOnDraftPr(result, context);
-            }
-            if (
-              result.status === "success" ||
-              result.status === "success_with_conflicts"
-            ) {
-              await this.commentSkippedCommitsOnBackportPr(result, context);
-            }
-          } catch (error) {
-            console.error(
-              "Failed to post comment on the backport pull request:",
-              error,
-            );
-          }
         } else {
           await this.handleTargetResultLegacy(result, context);
+        }
+
+        // Best-effort: a failure to comment on the backport pull request
+        // shouldn't flip the target into a hard run failure or block
+        // subsequent targets.
+        try {
+          if (result.status === "success_with_conflicts") {
+            await this.commentResolveConflictsOnDraftPr(result, context);
+          }
+          if (
+            result.status === "success" ||
+            result.status === "success_with_conflicts"
+          ) {
+            await this.commentSkippedCommitsOnBackportPr(result, context);
+          }
+        } catch (error) {
+          console.error(
+            "Failed to post comment on the backport pull request:",
+            error,
+          );
         }
 
         if (result.status === "skipped") continue;
@@ -614,7 +615,8 @@ export class Backport {
   }
 
   /**
-   * Posts per-target comments in legacy mode. Skipped target branches are silent.
+   * Posts the per-target comment on the original pull request in legacy mode.
+   * Skipped target branches are silent.
    */
   private async handleTargetResultLegacy(
     result: TargetResult,
@@ -628,12 +630,19 @@ export class Backport {
     if (result.status === "failed") {
       const message = composeFailureMessage(result);
       console.error(message);
-      await this.github.createComment({
-        owner: workflowOwner,
-        repo: workflowRepo,
-        issue_number: pullNumber,
-        body: message,
-      });
+      try {
+        await this.github.createComment({
+          owner: workflowOwner,
+          repo: workflowRepo,
+          issue_number: pullNumber,
+          body: message,
+        });
+      } catch (error) {
+        console.error(
+          "Failed to create comment on original pull request:",
+          error,
+        );
+      }
       return;
     }
 
@@ -660,18 +669,19 @@ export class Backport {
             result.skippedShas,
           );
 
-    await this.github.createComment({
-      owner: workflowOwner,
-      repo: workflowRepo,
-      issue_number: pullNumber,
-      body: successMessage,
-    });
-
-    if (result.status === "success_with_conflicts") {
-      await this.commentResolveConflictsOnDraftPr(result, context);
+    try {
+      await this.github.createComment({
+        owner: workflowOwner,
+        repo: workflowRepo,
+        issue_number: pullNumber,
+        body: successMessage,
+      });
+    } catch (error) {
+      console.error(
+        "Failed to create comment on original pull request:",
+        error,
+      );
     }
-
-    await this.commentSkippedCommitsOnBackportPr(result, context);
   }
 
   private async commentSkippedCommitsOnBackportPr(
