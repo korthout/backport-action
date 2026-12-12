@@ -33,7 +33,7 @@ This action has many users; maintainer burden compounds. When facing tradeoffs, 
 - Run `npm run all` before declaring a change done (format + build + package + test)
 - Tests: `npm test` (or `npm run test-verbose` for individual names)
 - **Never commit `dist/` in a PR** — the Publish workflow rebuilds it post-merge; including it breaks backporting (see docs/CI.md)
-- `main` develops the newest major. Once `release-vN` is cut, `main` develops vN+1, and a change that should also ship in vN gets the `backport release-vN` label; breaking changes don't. See [CONTRIBUTING.md](CONTRIBUTING.md#branches-and-backports)
+- `main` develops the newest major. Once `release-vN` is cut, `main` develops vN+1. Until vN+1 is released, a change that should also ship in vN gets the `backport release-vN` label. After that, only a fix the maintainer decides to port gets it, along with the workflow or tooling changes the port needs. Breaking changes never do. See [CONTRIBUTING.md](CONTRIBUTING.md#branches-and-backports)
 - Merging goes through the Mergify queue (`@mergifyio queue`) — don't merge or push to `main` directly
 - File issues from a template in `.github/ISSUE_TEMPLATE/`, keep its headings, and pass its `labels` to `gh issue create --label`
 - Label a pull request with the label its issue template would give (`bug`, `enhancement`, `maintenance`). `documentation` is for user-facing docs; work on the repository itself, including contributor docs and `SECURITY.md`, is `maintenance`

@@ -91,7 +91,8 @@ See [CI.md](docs/CI.md) for details.
 
 `main` develops the newest major. Once `release-vN` has been cut, `main` develops vN+1, and after vN+1 is released, `release-vN` holds the previous major.
 
-- A change that should also ship in vN (fixes, non-breaking additions, dependency and security updates) gets the `backport release-vN` label. When the pull request is merged to `main`, this action backports it to `release-vN`.
+- Until vN+1 is released, a change that should also ship in vN (fixes, non-breaking additions, dependency and security updates) gets the `backport release-vN` label. When the pull request is merged to `main`, this action backports it to `release-vN`.
+- Once vN+1 is released, `release-vN` holds the previous major. A fix gets the `backport release-vN` label only when the maintainer decides to port it, such as a bug fix a user asked for on vN, or a security fix. Workflow and tooling changes get it only when a port needs them. See [ADR-0001](docs/adr/0001-compatibility-and-releases.md).
 - A breaking change gets the `breaking` label and waits for the next major. It merges to `main` without a `backport` label, and only once `main` develops that major, after `release-vN` is cut. See [ADR-0001](docs/adr/0001-compatibility-and-releases.md).
 
 ### Releases
