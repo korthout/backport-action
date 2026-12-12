@@ -89,17 +89,18 @@ See [CI.md](docs/CI.md) for details.
 
 ### Branches and backports
 
-Once `release-vN` has been cut, `main` develops the next major (today `main` develops v5, and `release-v4` is the current major).
+`main` develops the newest major. Once `release-vN` has been cut, `main` develops vN+1, and after vN+1 is released, `release-vN` holds the previous major.
 
-- A change that should also ship in the current major (fixes, non-breaking additions, dependency and security updates) gets the `backport release-vN` label, e.g. `backport release-v4`. When the pull request is merged to `main`, this action backports it to `release-vN`.
-- A breaking change gets the `breaking` label and merges to `main` without a `backport` label, so it ships with the next major. See [ADR-0001](docs/adr/0001-compatibility-and-releases.md).
+- Until vN+1 is released, a change that should also ship in vN (fixes, non-breaking additions, dependency and security updates) gets the `backport release-vN` label. When the pull request is merged to `main`, this action backports it to `release-vN`.
+- Once vN+1 is released, `release-vN` holds the previous major. A fix gets the `backport release-vN` label only when the maintainer decides to port it, such as a bug fix a user asked for on vN, or a security fix. Workflow and tooling changes get it only when a port needs them. See [ADR-0001](docs/adr/0001-compatibility-and-releases.md).
+- A breaking change gets the `breaking` label and waits for the next major. It merges to `main` without a `backport` label, and only once `main` develops that major, after `release-vN` is cut. See [ADR-0001](docs/adr/0001-compatibility-and-releases.md).
 
 ### Releases
 
 The distribution is hosted in this repository under `dist`.
 Simply build and package the distribution and commit the changes to publish a new snapshot version.
 
-To release a version, run the [Release](https://github.com/korthout/backport-action/actions/workflows/release.yml) workflow from the branch that should be released. Releases of the current major run from `release-vN`, releases of the next major from `main`.
+To release a version, run the [Release](https://github.com/korthout/backport-action/actions/workflows/release.yml) workflow from the branch that should be released. Releases of the major on `release-vN` run from that branch, releases of the major on `main` from `main`.
 This sets the release version and tags the release commit.
 It also creates/moves the major and minor tags (e.g. `v1` and `v1.2`) to the latest corresponding release as [officially recommended](https://github.com/actions/toolkit/blob/master/docs/action-versioning.md).
 

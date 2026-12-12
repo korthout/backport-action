@@ -2,6 +2,10 @@
 
 Many repositories run this action with a token that can write to them. If you find a vulnerability in the action, report it privately, so it can be fixed before it becomes public.
 
+## Supported versions
+
+Security fixes ship in the major of the latest release. The maintainer may also port one to the previous major, but doesn't promise to. Older majors get no fixes.
+
 ## Reporting a vulnerability
 
 Email **backport.action@gmail.com**. Don't open a public issue, pull request or discussion about it.

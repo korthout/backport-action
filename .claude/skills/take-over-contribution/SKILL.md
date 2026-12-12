@@ -45,7 +45,7 @@ After approval:
 1. Push: `git push <contributor-remote> HEAD:<branch> --force-with-lease=<branch>:<original head sha>`.
 2. Retitle the pull request in this repo's style.
 3. Rewrite the description like #793's: lead with what users can now do (example and output), then Impact, How it works, Alternatives, How we know.
-4. Label it (`backport release-vN` or `breaking`, see CONTRIBUTING.md).
+4. Label it with `backport release-vN` or `breaking` when CONTRIBUTING.md calls for one.
 5. Comment: thank them, say we're happy to receive it, and list one bullet per adjustment commit with why. Mention any issue filed for a pre-existing bug.
 6. Approve, thanking them for something specific to their contribution.
 7. Queue with `@mergifyio queue`.

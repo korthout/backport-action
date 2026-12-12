@@ -13,6 +13,8 @@ main          → vN+1 (next major: breaking changes merge here)
 release-vN    → vN   (current major: fixes reach it by backport)
 ```
 
+Once vN+1 is released, `release-vN` holds the previous major, which gets a fix only when the maintainer ports it. See [Releasing the next major](#releasing-the-next-major).
+
 The repository uses its own action to keep them in sync. A pull request merged to `main` with the label `backport release-vN` is backported to `release-vN`. See [CONTRIBUTING.md](../CONTRIBUTING.md#branches-and-backports).
 
 ## Starting the next major
@@ -38,3 +40,5 @@ The repository uses its own action to keep them in sync. A pull request merged t
 **Release from `main`,** with the Release workflow at `N+1.0.0`. It creates the `vN+1` tag, and `vN` stays on its latest release, so users move over when they choose.
 
 **Lead the release notes with what users need to change.** Collect the migration notes from the breaking pull requests.
+
+**Stop porting to `release-vN` by default.** It now holds the previous major, which gets a fix only when the maintainer ports it (see [ADR-0001](adr/0001-compatibility-and-releases.md)). Workflow and tooling changes go along only when a port needs them, for example to run the Release workflow on `release-vN`. The major before vN gets no more fixes: delete its backport label.
