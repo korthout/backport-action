@@ -1163,9 +1163,10 @@ describe("Backport.run() orchestration", () => {
       }
     });
 
-    it("draft-PR comment failure: backport still succeeds", async () => {
+    it("failed conflict comment on the draft pull request does not fail the job", async () => {
       const github = new FakeGithub();
-      github.failOn("createComment", new Error("create failed"));
+      const error = new Error("comment creation failed");
+      github.failOn("createComment", error);
       const git = createMockGit({
         cherryPick: vi.fn().mockResolvedValue({
           status: "conflicts",
@@ -1176,16 +1177,27 @@ describe("Backport.run() orchestration", () => {
       const config = makeConfig({
         experimental: { conflict_resolution: "draft_commit_conflicts" },
       });
-      const backport = new Backport(github, config, git);
-      await backport.run();
+      const logError = vi.spyOn(console, "error").mockImplementation(() => {});
 
-      expect(github.createdPRs).toHaveLength(1);
-      expect(github.createdPRs[0].draft).toBe(true);
-      expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
-      expect(core.setOutput).toHaveBeenCalledWith(
-        "created_pull_numbers",
-        "100",
-      );
+      try {
+        const backport = new Backport(github, config, git);
+        await backport.run();
+
+        expect(logError).toHaveBeenCalledWith(
+          "Failed to post comment on the backport pull request:",
+          error,
+        );
+        expect(core.setFailed).not.toHaveBeenCalled();
+        expect(github.createdPRs).toHaveLength(1);
+        expect(github.createdPRs[0].draft).toBe(true);
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+        expect(core.setOutput).toHaveBeenCalledWith(
+          "created_pull_numbers",
+          "100",
+        );
+      } finally {
+        logError.mockRestore();
+      }
     });
 
     it("single target: posts one comment and never updates", async () => {
