@@ -40,18 +40,21 @@ export class GitPushError extends BackportError {
   branch: string;
   remote: string;
   exitCode: number;
+  stderr?: string;
 
   constructor(
     message: string,
     branch: string,
     remote: string,
     exitCode: number,
+    stderr?: string,
   ) {
     super(message);
     this.name = "GitPushError";
     this.branch = branch;
     this.remote = remote;
     this.exitCode = exitCode;
+    this.stderr = stderr?.trim() || undefined;
   }
 }
 

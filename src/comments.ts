@@ -207,11 +207,15 @@ export function formatSingleTargetComment(
   }
 
   if (error instanceof GitPushError) {
+    const stderrBlock = error.stderr
+      ? `\n\n\`\`\`\n${error.stderr}\n\`\`\``
+      : "";
     return wrapDetails(
       `:x: ${targetBranch} — push failed`,
       dedent`Tried to push backport branch \`${error.branch}\` to \`${error.remote}\`, but the push failed (exit code ${error.exitCode}).
 
-             This usually means the token lacks permission to push to this repository. Consider using a Personal Access Token (PAT) with \`repo\` scope as \`github_token\`.`,
+             This usually means the token lacks permission to push to this repository. Consider using a Personal Access Token (PAT) with \`repo\` scope as \`github_token\`.` +
+        stderrBlock,
     );
   }
 

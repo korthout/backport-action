@@ -513,7 +513,7 @@ export class Backport {
         try {
           // If the branch already exists, ignore the error and keep going.
           console.info(
-            `Branch ${branchname} may already exist, fetching it instead to recover previous run`,
+            `Push failed. Checking whether branch ${branchname} exists from a previous run.`,
           );
           await this.git.fetch(branchname, this.config.pwd, 1, remote);
           console.info(
