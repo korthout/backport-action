@@ -1,7 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "./lib/test",
     "types": ["node"]
   },
   "include": ["src/**/*.test.ts", "src/**/*.d.ts"]

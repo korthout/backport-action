@@ -4,7 +4,6 @@
   "private": false,
   "description": "GitHub action to automatically backport pull requests",
   "type": "module",
-  "main": "lib/main.js",
   "scripts": {
     "build": "tsc",
     "format": "prettier --write \"**.ts\"",
