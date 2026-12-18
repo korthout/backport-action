@@ -179,7 +179,7 @@ export class Git implements GitApi {
   }
 
   public async push(branchname: string, remote: string, pwd: string) {
-    const { exitCode } = await this.git(
+    const { exitCode, stderr } = await this.git(
       "push",
       ["--set-upstream", remote, branchname],
       pwd,
@@ -190,6 +190,7 @@ export class Git implements GitApi {
         branchname,
         remote,
         exitCode,
+        stderr,
       );
     }
   }

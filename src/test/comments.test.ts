@@ -82,6 +82,24 @@ describe("formatSingleTargetComment", () => {
     expect(out).toContain("Personal Access Token");
   });
 
+  it("GitPushError: includes stderr output when available", () => {
+    const out = formatSingleTargetComment(
+      failed(
+        "stable/7.8",
+        new GitPushError(
+          "push failed",
+          "backport-42-to-7.8",
+          "origin",
+          1,
+          "remote: Permission to repo.git denied.\n",
+        ),
+      ),
+      context,
+    );
+
+    expect(out).toContain("remote: Permission to repo.git denied.");
+  });
+
   it("CreatePRError: includes status and response message when available", () => {
     const out = formatSingleTargetComment(
       failed(

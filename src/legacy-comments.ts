@@ -32,7 +32,11 @@ export function composeFailureMessage(
     );
   }
   if (error instanceof GitPushError) {
-    return composeMessageForGitPushFailure(targetBranch, error.exitCode);
+    return composeMessageForGitPushFailure(
+      targetBranch,
+      error.exitCode,
+      error.stderr,
+    );
   }
   if (error instanceof CreatePRError) {
     return dedent`Backport branch created but failed to create PR.
@@ -157,9 +161,11 @@ function composeMessageForCherryPickFailure(
 function composeMessageForGitPushFailure(
   target: string,
   exitcode: number,
+  stderr?: string,
 ): string {
   //TODO better error messages depending on exit code
-  return dedent`Git push to origin failed for ${target} with exitcode ${exitcode}`;
+  const message = dedent`Git push to origin failed for ${target} with exitcode ${exitcode}`;
+  return stderr ? `${message}\n\n\`\`\`\n${stderr}\n\`\`\`` : message;
 }
 
 function composeSuggestion(
