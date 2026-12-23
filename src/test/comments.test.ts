@@ -122,6 +122,37 @@ describe("formatSingleTargetComment", () => {
 });
 
 describe("formatRunComment", () => {
+  it("downstream repo: backport pull request references name the target repository", () => {
+    const out = formatRunComment(
+      [
+        {
+          status: "success",
+          targetBranch: "release",
+          newPrNumber: 101,
+          branchname: "backport-42-to-release",
+          skippedShas: [],
+        },
+        {
+          status: "success_with_conflicts",
+          targetBranch: "stable",
+          newPrNumber: 102,
+          branchname: "backport-42-to-stable",
+          uncommittedShas: ["def456"],
+          skippedShas: [],
+        },
+      ],
+      [],
+      { ...context, downstreamRepo: "other-owner/other-repo" },
+    );
+
+    expect(out).toContain(
+      ":white_check_mark: Created other-owner/other-repo#101",
+    );
+    expect(out).toContain(
+      ":warning: Drafted with conflicts other-owner/other-repo#102",
+    );
+  });
+
   it("success with skipped commits: status cell names how many were skipped", () => {
     const out = formatRunComment(
       [

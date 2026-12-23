@@ -19,6 +19,13 @@ import { describeSkippedCommits } from "./utils.js";
 export type CommentContext = {
   runId: string;
   runUrl: string;
+  /**
+   * `owner/repo` of the repository the backport pull requests are created in.
+   * Set only when that differs from the workflow's repository (the
+   * `downstream_repo` experimental config), so references to backport pull
+   * requests don't resolve in the wrong repository.
+   */
+  downstreamRepo?: string;
 };
 
 const ACTION_LINK =
@@ -41,7 +48,7 @@ export function formatRunComment(
 ): string {
   const intro = formatIntroduction(results, pendingTargets, context, error);
   const errorBlock = error ? `\n\n${error}` : "";
-  const table = formatTable(results, pendingTargets);
+  const table = formatTable(results, pendingTargets, context);
   const detailsBlocks = results
     .filter(
       (r): r is Extract<TargetResult, { status: "failed" }> =>
@@ -120,12 +127,15 @@ export function formatNoCommitsComment(
 function formatTable(
   results: TargetResult[],
   pendingTargets: string[],
+  context: CommentContext,
 ): string {
   if (results.length === 0 && pendingTargets.length === 0) return "";
 
   const rows: string[] = [];
   for (const result of results) {
-    rows.push(`| \`${result.targetBranch}\` | ${formatStatusCell(result)} |`);
+    rows.push(
+      `| \`${result.targetBranch}\` | ${formatStatusCell(result, context)} |`,
+    );
   }
   for (const target of pendingTargets) {
     rows.push(`| \`${target}\` | :hourglass: Pending |`);
@@ -134,17 +144,24 @@ function formatTable(
   return ["| Target | Status |", "|--------|--------|", ...rows].join("\n");
 }
 
-function formatStatusCell(result: TargetResult): string {
+function formatStatusCell(
+  result: TargetResult,
+  context: CommentContext,
+): string {
   switch (result.status) {
     case "success":
-      return `:white_check_mark: Created #${result.newPrNumber}${formatSkippedSuffix(result.skippedShas)}`;
+      return `:white_check_mark: Created ${formatPrRef(result.newPrNumber, context)}${formatSkippedSuffix(result.skippedShas)}`;
     case "success_with_conflicts":
-      return `:warning: Drafted with conflicts #${result.newPrNumber}${formatSkippedSuffix(result.skippedShas)}`;
+      return `:warning: Drafted with conflicts ${formatPrRef(result.newPrNumber, context)}${formatSkippedSuffix(result.skippedShas)}`;
     case "skipped":
       return `:heavy_minus_sign: Skipped (${result.reason})`;
     case "failed":
       return ":x: Failed";
   }
+}
+
+function formatPrRef(prNumber: number, context: CommentContext): string {
+  return `${context.downstreamRepo ?? ""}#${prNumber}`;
 }
 
 function formatSkippedSuffix(skippedShas: string[]): string {

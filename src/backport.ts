@@ -174,6 +174,9 @@ export class Backport {
       const commentCtx: CommentContext = {
         runId: this.github.getRunId(),
         runUrl: this.github.getRunUrl(),
+        downstreamRepo: this.shouldUseDownstreamRepo()
+          ? `${targetOwner}/${targetRepo}`
+          : undefined,
       };
 
       // For the summary style, create the placeholder comment as early as
