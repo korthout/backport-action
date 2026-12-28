@@ -45,7 +45,7 @@ jobs:
   backport:
     name: Backport pull request
     runs-on: ubuntu-latest
-    # Only run on merged PRs with a backport label (default `label_pattern`)
+    # Only run on merged pull requests with a backport label (default `label_pattern`)
     if: >
       github.event.pull_request.merged &&
       contains(toJSON(github.event.pull_request.labels.*.name), '"backport ')
@@ -142,7 +142,7 @@ jobs:
     name: Backport pull request
     runs-on: ubuntu-latest
 
-    # Run on merged PRs with a backport label (default `label_pattern`),
+    # Run on merged pull requests with a backport label (default `label_pattern`),
     # or on `/backport` comments.
     if: >
       (
@@ -182,7 +182,7 @@ permissions:
   pull-requests: write # so it can create pull requests
 jobs:
   determine-target-branch:
-    # Only run on PR comments starting with `/backport ` (note the trailing space — an argument is required).
+    # Only run on pull request comments starting with `/backport ` (note the trailing space — an argument is required).
     if: >
       github.event.issue.pull_request &&
       startsWith(github.event.comment.body, '/backport ')
@@ -327,7 +327,7 @@ By default, auto-merge is not enabled.
 
 Default: `merge`
 
-The merge method to use when auto-merge is enabled on backport PRs.
+The merge method to use when auto-merge is enabled on backport pull requests.
 
 Valid options are:
 - `merge` - Create a merge commit (combines all commits with a merge commit)
@@ -336,7 +336,7 @@ Valid options are:
 
 **Important**: The specified method must be enabled in your repository's merge settings, otherwise auto-merge will fail.
 
-By default, the backport PR is merged using a merge commit if auto-merge is enabled.
+By default, the backport pull request is merged using a merge commit if auto-merge is enabled.
 
 ### `branch_name`
 
@@ -431,7 +431,7 @@ Default:
 
 ```json
 {
-  "detect_merge_method": false
+  "conflict_resolution": "fail"
 }
 ```
 
@@ -442,7 +442,7 @@ The following properties can be specified:
 
 Default: `fail`
 
-Specifies how the action will handle a conflict occuring during the cherry-pick. 
+Specifies how the action will handle a conflict occurring during the cherry-pick.
 In all cases, the action will stop the cherry-pick at the first conflict encountered.
 
 Behavior is defined by the option selected.
@@ -451,18 +451,18 @@ Behavior is defined by the option selected.
 
 Instructions are provided on the original pull request on how to resolve the conflict and continue the cherry-pick.
 
-#### `downstream_repo`
-
-Define if you want to backport to a repository other than where the workflow runs.
-
-By default, the action always backports to the repository in which the workflow runs.
-
 #### `downstream_owner`
 
 Define if you want to backport to another owner than the owner of the repository the workflow runs on.
 Only takes effect if the `downstream_repo` property is also defined.
 
 By default, uses the owner of the repository in which the workflow runs.
+
+#### `downstream_repo`
+
+Define if you want to backport to a repository other than where the workflow runs.
+
+By default, the action always backports to the repository in which the workflow runs.
 
 ### `github_token`
 
