@@ -936,13 +936,21 @@ describe("Backport.run() orchestration", () => {
         experimental: { conflict_resolution: "draft_commit_conflicts" },
       });
       const backport = new Backport(github, config, git);
-      await backport.run();
+      const info = vi.spyOn(console, "info").mockImplementation(() => {});
+      try {
+        await backport.run();
 
-      expect(github.createdPRs).toHaveLength(1);
-      const [draftPr] = github.createdPRs;
-      expect(draftPr.draft).toBe(true);
-      expect(github.autoMergeByPR.has(draftPr.number)).toBe(false);
-      expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+        expect(github.createdPRs).toHaveLength(1);
+        const [draftPr] = github.createdPRs;
+        expect(draftPr.draft).toBe(true);
+        expect(github.autoMergeByPR.has(draftPr.number)).toBe(false);
+        expect(info).toHaveBeenCalledWith(
+          `Not enabling auto-merge for PR #${draftPr.number}, because GitHub doesn't allow auto-merge on draft pull requests`,
+        );
+        expect(core.setOutput).toHaveBeenCalledWith("was_successful", true);
+      } finally {
+        info.mockRestore();
+      }
     });
   });
 
