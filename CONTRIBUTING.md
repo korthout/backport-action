@@ -11,7 +11,7 @@ To report a security vulnerability, don't open an issue; follow the [security po
 
 ## Docs changes
 
-Saw a typo or want to make other changes to the [README](https://korthout.github.io/backport-action/blob/main/README.md)?
+Saw a typo or want to make other changes to the [README](README.md)?
 Feel free to open a pull request with your changes.
 Follow the [documentation conventions](docs/DOCUMENTING.md).
 
@@ -73,17 +73,17 @@ Future readers of the history rely on that reason to understand the change.
 
 ### CI Design
 
-For details on why `dist/` is not committed in PRs and how the CI workflows interact, see [CI.md](docs/CI.md).
+For details on why `dist/` is not committed in pull requests and how the CI workflows interact, see [CI.md](docs/CI.md).
 
 ### Merging
 
 This repository uses [Mergify](https://mergify.com) to manage a merge queue.
-PRs are merged through the queue to ensure they are tested against the latest `main` branch before merging.
+Pull requests are merged through the queue to ensure they are tested against the latest `main` branch before merging.
 
-To add a PR to the merge queue, comment `@mergifyio queue` on the PR.
+To queue a pull request, comment `@mergifyio queue` on it.
 Renovate patch updates are automatically queued when CI passes.
 
-PRs should not include changes to `dist/` — it is rebuilt automatically after merge by the Publish workflow.
+Pull requests should not include changes to `dist/` — it is rebuilt automatically after merge by the Publish workflow.
 It's fine to temporarily commit `dist/` for testing purposes, but those changes should be removed before merging.
 See [CI.md](docs/CI.md) for details.
 

@@ -35,10 +35,10 @@ inputs:
     default: false
   auto_merge_method:
     description: >
-      The merge method to use when auto-merge is enabled on backport PRs.
+      The merge method to use when auto-merge is enabled on backport pull requests.
       Valid options are 'merge' (create a merge commit), 'squash' (squash and merge), or 'rebase' (rebase and merge).
       The specified method must be enabled in your repository's merge settings, otherwise auto-merge will fail.
-      By default, the backport PR is merged using a merge commit if auto-merge is enabled.
+      By default, the backport pull request is merged using a merge commit if auto-merge is enabled.
     default: merge
   branch_name:
     description: >
@@ -114,7 +114,9 @@ inputs:
 
       #### `conflict_resolution`
 
-      Specifies how the action will handle a conflict occuring during the cherry-pick.
+      Default: `fail`
+
+      Specifies how the action will handle a conflict occurring during the cherry-pick.
       In all cases, the action will stop the cherry-pick at the first conflict encountered.
 
       Behavior is defined by the option selected.
@@ -123,18 +125,18 @@ inputs:
 
       Instructions are provided on the original pull request on how to resolve the conflict and continue the cherry-pick.
 
-      #### `downstream_repo`
-
-      Define if you want to backport to a repository other than where the workflow runs.
-
-      By default, the action always backports to the repository in which the workflow runs.
-
       #### `downstream_owner`
 
       Define if you want to backport to another owner than the owner of the repository the workflow runs on.
       Only takes effect if the `downstream_repo` property is also defined.
 
       By default, uses the owner of the repository in which the workflow runs.
+
+      #### `downstream_repo`
+
+      Define if you want to backport to a repository other than where the workflow runs.
+
+      By default, the action always backports to the repository in which the workflow runs.
     default: >
       {
         "conflict_resolution": "fail"
